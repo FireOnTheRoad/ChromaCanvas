@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RGB 颜色查看器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #fff;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        .left-panel {
+            width: 360px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            border-right: 1px solid #eee;
+        }
+
+        .right-panel {
+            flex: 1;
+            background: rgb(128, 128, 128);
+            transition: background 0.2s ease;
+        }
+
+        h1 {
+            font-size: 18px;
+            font-weight: 500;
+            color: #000;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+        }
+
+        .section {
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-wrapper {
+            flex: 1;
+        }
+
+        .input-wrapper label {
+            display: block;
+            font-size: 11px;
+            color: #999;
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 10px 8px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            text-align: center;
+            background: #fafafa;
+            outline: none;
+        }
+
+        .input-wrapper input:focus {
+            border-color: #000;
+            background: #fff;
+        }
+
+        .input-wrapper input[type="number"]::-webkit-inner-spin-button,
+        .input-wrapper input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .hex-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+            background: #fafafa;
+            outline: none;
+        }
+
+        .hex-input:focus {
+            border-color: #000;
+            background: #fff;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: #000;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.8;
+        }
+
+        .quick-colors {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .quick-color {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .quick-color:hover {
+            transform: scale(1.1);
+        }
+
+        .text-preview-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .text-preview-controls select {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 13px;
+            background: #fafafa;
+            outline: none;
+        }
+
+        .text-preview-controls select:focus {
+            border-color: #000;
+        }
+
+        .text-preview-box {
+            background: #f5f5f5;
+            padding: 30px;
+            border-radius: 8px;
+            margin-top: 10px;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .text-preview-box p {
+            text-align: center;
+            line-height: 1.6;
+            color: rgb(128, 128, 128);
+            transition: color 0.2s ease;
+        }
+
+        .bold-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #e0e0e0;
+            transition: 0.3s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #000;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #333;
+            color: white;
+            padding: 10px 24px;
+            border-radius: 20px;
+            font-size: 13px;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+            .left-panel {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #eee;
+            }
+            .right-panel {
+                min-height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="left-panel">
+        <h1>RGB 颜色查看器</h1>
+
+        <div class="section">
+            <div class="section-title">RGB</div>
+            <div class="input-row">
+                <div class="input-wrapper">
+                    <label>R</label>
+                    <input type="number" id="red" min="0" max="255" value="128">
+                </div>
+                <div class="input-wrapper">
+                    <label>G</label>
+                    <input type="number" id="green" min="0" max="255" value="128">
+                </div>
+                <div class="input-wrapper">
+                    <label>B</label>
+                    <input type="number" id="blue" min="0" max="255" value="128">
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">HEX</div>
+            <input type="text" class="hex-input" id="hexInput" value="#808080" maxlength="7">
+        </div>
+
+        <div class="section">
+            <div class="section-title">快速预设</div>
+            <div class="quick-colors">
+                <div class="quick-color" data-r="255" data-g="87" data-b="87" style="background: rgb(255, 87, 87);"></div>
+                <div class="quick-color" data-r="255" data-g="206" data-b="84" style="background: rgb(255, 206, 84);"></div>
+                <div class="quick-color" data-r="72" data-g="187" data-b="120" style="background: rgb(72, 187, 120);"></div>
+                <div class="quick-color" data-r="102" data-g="126" data-b="234" style="background: rgb(102, 126, 234);"></div>
+                <div class="quick-color" data-r="118" data-g="75" data-b="162" style="background: rgb(118, 75, 162);"></div>
+                <div class="quick-color" data-r="255" data-g="255" data-b="255" style="background: rgb(255, 255, 255);"></div>
+                <div class="quick-color" data-r="0" data-g="0" data-b="0" style="background: rgb(0, 0, 0);"></div>
+            </div>
+        </div>
+
+        <div class="section">
+            <button class="btn" id="copyBtn">复制 HEX 代码</button>
+        </div>
+
+        <div class="section">
+            <div class="section-title">文字预览设置</div>
+            <div class="text-preview-controls">
+                <select id="fontSize">
+                    <option value="14">14px</option>
+                    <option value="16">16px</option>
+                    <option value="18">18px</option>
+                    <option value="20">20px</option>
+                    <option value="24">24px</option>
+                    <option value="32" selected>32px</option>
+                    <option value="48">48px</option>
+                </select>
+                <label class="bold switch" style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                    <input type="checkbox" id="boldToggle">
+                    <span class="slider"></span>
+                    <span style="font-size: 13px; color: #666;">加粗</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">文字预览</div>
+            <div class="text-preview-box">
+                <p id="textPreview">这是一段示例文字，用于预览颜色在文字上的表现效果。</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="right-panel" id="rightPanel"></div>
+
+    <div class="toast" id="toast">已复制到剪贴板</div>
+
+    <script>
+        const redInput = document.getElementById('red');
+        const greenInput = document.getElementById('green');
+        const blueInput = document.getElementById('blue');
+        const hexInput = document.getElementById('hexInput');
+        const rightPanel = document.getElementById('rightPanel');
+        const textPreview = document.getElementById('textPreview');
+        const copyBtn = document.getElementById('copyBtn');
+        const toast = document.getElementById('toast');
+        const quickColors = document.querySelectorAll('.quick-color');
+        const fontSize = document.getElementById('fontSize');
+        const boldToggle = document.getElementById('boldToggle');
+
+        function rgbToHex(r, g, b) {
+            const toHex = (n) => {
+                const hex = n.toString(16);
+                return hex.length === 1 ? '0' + hex : hex;
+            };
+            return `#${toHex(r)}${toHex(g)}${toHex(b)}`.toUpperCase();
+        }
+
+        function hexToRgb(hex) {
+            hex = hex.replace('#', '');
+            if (hex.length === 3) {
+                hex = hex.split('').map(c => c + c).join('');
+            }
+            const r = parseInt(hex.substring(0, 2), 16);
+            const g = parseInt(hex.substring(2, 4), 16);
+            const b = parseInt(hex.substring(4, 6), 16);
+            return { r, g, b };
+        }
+
+        function isValidHex(hex) {
+            return /^#?([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(hex);
+        }
+
+        function updateFromRgb() {
+            let r = Math.max(0, Math.min(255, parseInt(redInput.value) || 0));
+            let g = Math.max(0, Math.min(255, parseInt(greenInput.value) || 0));
+            let b = Math.max(0, Math.min(255, parseInt(blueInput.value) || 0));
+
+            redInput.value = r;
+            greenInput.value = g;
+            blueInput.value = b;
+
+            const hexString = rgbToHex(r, g, b);
+            hexInput.value = hexString;
+
+            applyColor(r, g, b);
+        }
+
+        function updateFromHex() {
+            let hex = hexInput.value.trim();
+            if (!hex.startsWith('#')) {
+                hex = '#' + hex;
+            }
+
+            if (isValidHex(hex)) {
+                const { r, g, b } = hexToRgb(hex);
+                redInput.value = r;
+                greenInput.value = g;
+                blueInput.value = b;
+                hexInput.value = hex.toUpperCase();
+
+                applyColor(r, g, b);
+            }
+        }
+
+        function applyColor(r, g, b) {
+            const rgbString = `rgb(${r}, ${g}, ${b})`;
+            rightPanel.style.background = rgbString;
+            textPreview.style.color = rgbString;
+        }
+
+        function updateTextPreview() {
+            textPreview.style.fontSize = fontSize.value + 'px';
+            textPreview.style.fontWeight = boldToggle.checked ? 'bold' : 'normal';
+        }
+
+        [redInput, greenInput, blueInput].forEach(input => {
+            input.addEventListener('input', updateFromRgb);
+        });
+
+        hexInput.addEventListener('input', updateFromHex);
+
+        copyBtn.addEventListener('click', () => {
+            const hexCode = hexInput.value;
+            navigator.clipboard.writeText(hexCode).then(() => {
+                copyBtn.textContent = '已复制!';
+                toast.classList.add('show');
+
+                setTimeout(() => {
+                    copyBtn.textContent = '复制 HEX 代码';
+                    toast.classList.remove('show');
+                }, 1500);
+            });
+        });
+
+        quickColors.forEach(color => {
+            color.addEventListener('click', () => {
+                const r = color.dataset.r;
+                const g = color.dataset.g;
+                const b = color.dataset.b;
+
+                redInput.value = r;
+                greenInput.value = g;
+                blueInput.value = b;
+
+                updateFromRgb();
+            });
+        });
+
+        fontSize.addEventListener('change', updateTextPreview);
+        boldToggle.addEventListener('change', updateTextPreview);
+
+        updateFromRgb();
+        updateTextPreview();
+    </script>
+</body>
+</html>
